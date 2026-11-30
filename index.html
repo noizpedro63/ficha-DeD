@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+  <title>
+   Ficha de D&amp;D
+  </title>
+  <link href="css/style.css" rel="stylesheet"/>
+ </head>
+ <body>
+  <div hidden="" id="lista">
+   <div>
+    <div class="barra">
+     <button id="importar">
+      Importar
+     </button>
+     <button id="criar">
+      Criar
+     </button>
+    </div>
+    <input accept=".json,application/json,text/plain" hidden="" id="arqImp" type="file"/>
+    <dialog aria-labelledby="trTit" class="dv" id="troca">
+     <h2 id="trTit">
+     </h2>
+     <button class="op" id="trBaixar">
+      Baixar arquivo
+     </button>
+     <button class="op" id="trCopiar">
+      Copiar código
+     </button>
+     <label id="trImgL">
+      <input checked="" id="trImg" type="checkbox"/>
+      Incluir imagens do retrato e das notas (código bem maior)
+     </label>
+     <button class="op" id="trArq">
+      Escolher arquivo
+     </button>
+     <textarea autocapitalize="off" autocomplete="off" id="trCod" placeholder="Cole aqui o código da ficha" spellcheck="false"></textarea>
+     <button class="op" id="trColar">
+      Importar código
+     </button>
+     <p aria-live="polite" id="trMsg">
+     </p>
+     <button class="op" id="trFechar">
+      Fechar
+     </button>
+    </dialog>
+    <div id="cards">
+    </div>
+   </div>
+  </div>
+  <div class="wrap">
+   <div class="fit">
+    <main class="sheet" id="sheet">
+     <button aria-haspopup="dialog" class="a b tab" id="tDados" style="--x:214;--y:3;--w:56;--h:32">
+      Dados
+     </button>
+     <button aria-haspopup="dialog" class="a b tab" id="tNotas" style="--x:283;--y:3;--w:63;--h:32">
+      Notas
+     </button>
+     <button class="a b tab" id="voltar" style="--x:152;--y:3;--w:56;--h:32">
+      Lista
+     </button>
+     <div class="dados">
+      <button class="a b c" id="imagem" style="--x:17;--y:17;--w:131;--h:134">
+       Imagem
+      </button>
+      <input accept="image/*" hidden="" id="arquivo" type="file"/>
+      <div class="a b campo" style="--x:152;--y:53;--w:186;--h:15;">
+       <input aria-label="Nome" autocomplete="off" data-k="nome" id="nome" placeholder="Nome"/>
+      </div>
+      <div class="a b campo" style="--x:152;--y:72;--w:186;--h:15;">
+       <input aria-label="Classe" autocomplete="off" data-k="classe" id="classe" placeholder="Classe"/>
+      </div>
+      <div class="a b campo" style="--x:152;--y:91;--w:186;--h:15;">
+       <input aria-label="Raça" autocomplete="off" data-k="raca" id="raca" placeholder="Raça"/>
+       <button aria-label="Sobre Raça" class="q" data-info="Raça">
+        <span>
+         ?
+        </span>
+       </button>
+      </div>
+      <div class="a b campo" style="--x:152;--y:110;--w:186;--h:15;">
+       <input aria-label="Talento" autocomplete="off" data-k="talento" id="talento" placeholder="Talento"/>
+       <button aria-label="Sobre Talento" class="q" data-info="Talento">
+        <span>
+         ?
+        </span>
+       </button>
+      </div>
+      <div class="a b campo" style="--x:152;--y:129;--w:186;--h:15;">
+       <input aria-label="Antecedente" autocomplete="off" data-k="antecedente" id="antecedente" placeholder="Antecedente"/>
+       <button aria-label="Sobre Antecedente" class="q" data-info="Antecedente">
+        <span>
+         ?
+        </span>
+       </button>
+      </div>
+      <svg aria-hidden="true" class="a" style="--x:153;--y:148;--w:48;--h:54" viewbox="0 0 48 54">
+       <path d="M24 2 46 14.5V39.500L24 52 2 39.500V14.500Z M10 30H38" fill="none" stroke="#fff" stroke-width="2">
+       </path>
+      </svg>
+      <input aria-label="Nível" class="a" data-k="nv" data-max="20" data-min="1" id="nv" inputmode="numeric" style="--x:162;--y:156;--w:30;--h:21;font-size:calc(21*var(--u))"/>
+      <label class="a c s" for="nv" style="--x:162;--y:179;--w:30;--h:13">
+       NV
+      </label>
+      <label class="a b c s" for="pvtemp" style="--x:7;--y:176;--w:70;--h:20">
+       Pv temp
+      </label>
+      <input aria-label="PV temporários" class="a v" data-k="pvtemp" data-max="999" data-min="0" id="pvtemp" inputmode="numeric" placeholder="–" style="--x:7;--y:198;--w:70;--h:19"/>
+      <div class="a b c s" style="--x:270;--y:175;--w:70;--h:21">
+       Proficiência
+      </div>
+      <output class="a c v" id="prof" style="--x:270;--y:198;--w:70;--h:19">
+      </output>
+      <label class="a b c t" style="--x:130;--y:204;--w:96;--h:49">
+       PV
+       <input class="v" data-k="pv" data-max="999" data-min="0" id="pv" inputmode="numeric" placeholder="–"/>
+      </label>
+      <label class="a b c t" style="--x:130;--y:252;--w:96;--h:49">
+       AC
+       <input aria-label="Classe de armadura" class="v" id="ac" inputmode="numeric"/>
+      </label>
+      <div class="a b c" style="--x:35;--y:229;--w:96;--h:49">
+       <span style="font-size:calc(14*var(--u))">
+        INICIATIVA
+       </span>
+       <output class="v" id="ini">
+       </output>
+      </div>
+      <label class="a b c" style="--x:225;--y:228;--w:96;--h:49">
+       <span style="font-size:calc(14*var(--u))">
+        deslocamento
+       </span>
+       <input autocomplete="off" class="v" data-k="desl" id="desl" placeholder="–"/>
+      </label>
+      <label class="a b c cell" for="FOR" style="--x:5;--y:313.0;--w:51;--h:34.7">
+       FOR
+      </label>
+      <div class="a b c cell" style="--x:55;--y:313.0;--w:52;--h:34.7">
+       <input data-k="FOR" data-max="30" data-min="1" id="FOR" inputmode="numeric"/>
+      </div>
+      <output aria-label="Modificador FOR" class="a b c cell" id="mFOR" style="--x:106;--y:313.0;--w:61;--h:34.7">
+      </output>
+      <label class="a b c cell" for="INT" style="--x:5;--y:346.5;--w:51;--h:34.7">
+       INT
+      </label>
+      <div class="a b c cell" style="--x:55;--y:346.5;--w:52;--h:34.7">
+       <input data-k="INT" data-max="30" data-min="1" id="INT" inputmode="numeric"/>
+      </div>
+      <output aria-label="Modificador INT" class="a b c cell" id="mINT" style="--x:106;--y:346.5;--w:61;--h:34.7">
+      </output>
+      <label class="a b c cell" for="SAB" style="--x:5;--y:380.0;--w:51;--h:34.7">
+       SAB
+      </label>
+      <div class="a b c cell" style="--x:55;--y:380.0;--w:52;--h:34.7">
+       <input data-k="SAB" data-max="30" data-min="1" id="SAB" inputmode="numeric"/>
+      </div>
+      <output aria-label="Modificador SAB" class="a b c cell" id="mSAB" style="--x:106;--y:380.0;--w:61;--h:34.7">
+      </output>
+      <label class="a b c cell" for="CAR" style="--x:5;--y:413.5;--w:51;--h:34.7">
+       CAR
+      </label>
+      <div class="a b c cell" style="--x:55;--y:413.5;--w:52;--h:34.7">
+       <input data-k="CAR" data-max="30" data-min="1" id="CAR" inputmode="numeric"/>
+      </div>
+      <output aria-label="Modificador CAR" class="a b c cell" id="mCAR" style="--x:106;--y:413.5;--w:61;--h:34.7">
+      </output>
+      <label class="a b c cell" for="AGI" style="--x:5;--y:447.0;--w:51;--h:34.7">
+       AGI
+      </label>
+      <div class="a b c cell" style="--x:55;--y:447.0;--w:52;--h:34.7">
+       <input data-k="AGI" data-max="30" data-min="1" id="AGI" inputmode="numeric"/>
+      </div>
+      <output aria-label="Modificador AGI" class="a b c cell" id="mAGI" style="--x:106;--y:447.0;--w:61;--h:34.7">
+      </output>
+      <label class="a b c cell" for="CON" style="--x:5;--y:480.5;--w:51;--h:34.7">
+       CON
+      </label>
+      <div class="a b c cell" style="--x:55;--y:480.5;--w:52;--h:34.7">
+       <input data-k="CON" data-max="30" data-min="1" id="CON" inputmode="numeric"/>
+      </div>
+      <output aria-label="Modificador CON" class="a b c cell" id="mCON" style="--x:106;--y:480.5;--w:61;--h:34.7">
+      </output>
+      <div class="a" style="--x:4;--y:312;--w:164;--h:204;border:calc(1.6*var(--u)) solid var(--fg);pointer-events:none">
+      </div>
+      <div class="a skills" style="--x:170;--y:311;--w:169;--h:257">
+      </div>
+      <button aria-pressed="false" class="a sk" data-a="FOR" data-n="Atletismo" style="--x:173;--y:315.0;--w:162;--h:13.1">
+       <i>
+       </i>
+       <em>
+        FOR
+       </em>
+       <span>
+        Atletismo
+       </span>
+       <b>
+       </b>
+      </button>
+      <button aria-pressed="false" class="a sk" data-a="AGI" data-n="Acrobacia" style="--x:173;--y:328.1;--w:162;--h:13.1">
+       <i>
+       </i>
+       <em>
+        AGI
+       </em>
+       <span>
+        Acrobacia
+       </span>
+       <b>
+       </b>
+      </button>
+      <button aria-pressed="false" class="a sk" data-a="AGI" data-n="Furtividade" style="--x:173;--y:341.2;--w:162;--h:13.1">
+       <i>
+       </i>
+       <em>
+        AGI
+       </em>
+       <span>
+        Furtividade
+       </span>
+       <b>
+       </b>
+      </button>
+      <button aria-pressed="false" class="a sk" data-a="AGI" data-n="Prestidigitação" style="--x:173;--y:354.3;--w:162;--h:13.1">
+       <i>
+       </i>
+       <em>
+        AGI
+       </em>
+       <span>
+        Prestidigitação
+       </span>
+       <b>
+       </b>
+      </button>
+      <div class="a sk" data-a="CON" data-n="Constituição" style="--x:173;--y:367.4;--w:162;--h:13.1">
+       <i>
+       </i>
+       <em>
+        CON
+       </em>
+       <span>
+        Constituição
+       </span>
+       <b>
+       </b>
+      </div>
+      <button aria-pressed="false" class="a sk" data-a="INT" data-n="Arcanismo" style="--x:173;--y:380.5;--w:162;--h:13.1">
+       <i>
+       </i>
+       <em>
+        INT
+       </em>
+       <span>
+        Arcanismo
+       </span>
+       <b>
+       </b>
+      </button>
+      <button aria-pressed="false" class="a sk" data-a="INT" data-n="História" style="--x:173;--y:393.6;--w:162;--h:13.1">
+       <i>
+       </i>
+       <em>
+        INT
+       </em>
+       <span>
+        História
+       </span>
+       <b>
+       </b>
+      </button>
+      <button aria-pressed="false" class="a sk" data-a="INT" data-n="Investigação" style="--x:173;--y:406.7;--w:162;--h:13.1">
+       <i>
+       </i>
+       <em>
+        INT
+       </em>
+       <span>
+        Investigação
+       </span>
+       <b>
+       </b>
+      </button>
+      <button aria-pressed="false" class="a sk" data-a="INT" data-n="Natureza" style="--x:173;--y:419.8;--w:162;--h:13.1">
+       <i>
+       </i>
+       <em>
+        INT
+       </em>
+       <span>
+        Natureza
+       </span>
+       <b>
+       </b>
+      </button>
+      <button aria-pressed="false" class="a sk" data-a="INT" data-n="Religião" style="--x:173;--y:432.9;--w:162;--h:13.1">
+       <i>
+       </i>
+       <em>
+        INT
+       </em>
+       <span>
+        Religião
+       </span>
+       <b>
+       </b>
+      </button>
+      <button aria-pressed="false" class="a sk" data-a="SAB" data-n="Adestrar animais" style="--x:173;--y:446.0;--w:162;--h:13.1">
+       <i>
+       </i>
+       <em>
+        SAB
+       </em>
+       <span>
+        Adestrar animais
+       </span>
+       <b>
+       </b>
+      </button>
+      <button aria-pressed="false" class="a sk" data-a="SAB" data-n="Intuição" style="--x:173;--y:459.1;--w:162;--h:13.1">
+       <i>
+       </i>
+       <em>
+        SAB
+       </em>
+       <span>
+        Intuição
+       </span>
+       <b>
+       </b>
+      </button>
+      <button aria-pressed="false" class="a sk" data-a="SAB" data-n="Medicina" style="--x:173;--y:472.2;--w:162;--h:13.1">
+       <i>
+       </i>
+       <em>
+        SAB
+       </em>
+       <span>
+        Medicina
+       </span>
+       <b>
+       </b>
+      </button>
+      <button aria-pressed="false" class="a sk" data-a="SAB" data-n="Percepção" style="--x:173;--y:485.29999999999995;--w:162;--h:13.1">
+       <i>
+       </i>
+       <em>
+        SAB
+       </em>
+       <span>
+        Percepção
+       </span>
+       <b>
+       </b>
+      </button>
+      <button aria-pressed="false" class="a sk" data-a="SAB" data-n="Sobrevivência" style="--x:173;--y:498.4;--w:162;--h:13.1">
+       <i>
+       </i>
+       <em>
+        SAB
+       </em>
+       <span>
+        Sobrevivência
+       </span>
+       <b>
+       </b>
+      </button>
+      <button aria-pressed="false" class="a sk" data-a="CAR" data-n="Atuação" style="--x:173;--y:511.5;--w:162;--h:13.1">
+       <i>
+       </i>
+       <em>
+        CAR
+       </em>
+       <span>
+        Atuação
+       </span>
+       <b>
+       </b>
+      </button>
+      <button aria-pressed="false" class="a sk" data-a="CAR" data-n="Enganação" style="--x:173;--y:524.6;--w:162;--h:13.1">
+       <i>
+       </i>
+       <em>
+        CAR
+       </em>
+       <span>
+        Enganação
+       </span>
+       <b>
+       </b>
+      </button>
+      <button aria-pressed="false" class="a sk" data-a="CAR" data-n="Intimidação" style="--x:173;--y:537.7;--w:162;--h:13.1">
+       <i>
+       </i>
+       <em>
+        CAR
+       </em>
+       <span>
+        Intimidação
+       </span>
+       <b>
+       </b>
+      </button>
+      <button aria-pressed="false" class="a sk" data-a="CAR" data-n="Persuasão" style="--x:173;--y:550.8;--w:162;--h:13.1">
+       <i>
+       </i>
+       <em>
+        CAR
+       </em>
+       <span>
+        Persuasão
+       </span>
+       <b>
+       </b>
+      </button>
+      <button class="a b c s" data-info="Dado de vida (DV)" style="--x:3;--y:555;--w:81;--h:40">
+       Dado de vida
+       <br/>
+       (DV)
+      </button>
+      <button class="a b c s" id="btnClasses" style="--x:87;--y:555;--w:79;--h:40">
+       Informações
+       <br/>
+       De
+       <br/>
+       Classe
+      </button>
+     </div>
+    </main>
+   </div>
+  </div>
+  <dialog aria-labelledby="tituloR" class="dv" id="rolador">
+   <h2 autofocus="" id="tituloR" tabindex="-1">
+    Dados
+   </h2>
+   <div class="qtdw">
+    <div aria-label="Quantidade de dados" class="qtd" role="group">
+     <button aria-label="Menos um dado" disabled="" id="qMenos" type="button">
+      −
+     </button>
+     <span aria-live="polite" id="qtd">
+      1
+     </span>
+     <button aria-label="Mais um dado" id="qMais" type="button">
+      +
+     </button>
+    </div>
+    <i>
+    </i>
+   </div>
+   <div class="grade">
+    <button aria-pressed="false" data-dado="4" type="button">
+     d4
+    </button>
+    <button aria-pressed="false" data-dado="6" type="button">
+     d6
+    </button>
+    <button aria-pressed="false" data-dado="8" type="button">
+     d8
+    </button>
+    <button aria-pressed="false" data-dado="10" type="button">
+     d10
+    </button>
+    <button aria-pressed="false" data-dado="12" type="button">
+     d12
+    </button>
+    <button aria-pressed="false" data-dado="20" type="button">
+     d20
+    </button>
+    <button aria-pressed="false" data-dado="100" type="button">
+     d100
+    </button>
+   </div>
+   <fieldset>
+    <legend>
+     Somar proficiência?
+    </legend>
+    <div class="opcoes duas">
+     <label>
+      <input name="usaProf" type="radio" value="sim"/>
+      <span>
+       Sim
+      </span>
+     </label>
+     <label>
+      <input checked="" name="usaProf" type="radio" value="nao"/>
+      <span>
+       Não
+      </span>
+     </label>
+    </div>
+   </fieldset>
+   <fieldset>
+    <legend>
+     Somar atributo
+    </legend>
+    <div class="opcoes">
+     <label>
+      <input checked="" name="atr" type="radio" value=""/>
+      <span>
+       Nenhum
+      </span>
+     </label>
+     <label>
+      <input name="atr" type="radio" value="FOR"/>
+      <span>
+       FOR
+      </span>
+     </label>
+     <label>
+      <input name="atr" type="radio" value="INT"/>
+      <span>
+       INT
+      </span>
+     </label>
+     <label>
+      <input name="atr" type="radio" value="SAB"/>
+      <span>
+       SAB
+      </span>
+     </label>
+     <label>
+      <input name="atr" type="radio" value="CAR"/>
+      <span>
+       CAR
+      </span>
+     </label>
+     <label>
+      <input name="atr" type="radio" value="AGI"/>
+      <span>
+       AGI
+      </span>
+     </label>
+     <label>
+      <input name="atr" type="radio" value="CON"/>
+      <span>
+       CON
+      </span>
+     </label>
+    </div>
+   </fieldset>
+   <div aria-live="polite" class="res">
+    <output id="total">
+    </output>
+    <p id="conta">
+    </p>
+   </div>
+  </dialog>
+  <dialog aria-labelledby="titulo" id="painel">
+   <h2 autofocus="" id="titulo" tabindex="-1">
+   </h2>
+   <div hidden="" id="textoDV">
+    <p>
+     <b>
+      Hit Die
+     </b>
+     é o dado de vida da sua classe. Você ganha 1 por nível.
+    </p>
+    <p>
+     Cada classe tem seu dado. No
+     <b>
+      descanso curto
+     </b>
+     , role esse dado: o número tirado + modificador de CON é a vida recuperada.
+    </p>
+    <p>
+     Ao
+     <b>
+      subir de nível
+     </b>
+     , role o mesmo dado: o número tirado + modificador de CON é adicionado à vida máxima.
+    </p>
+    <p>
+     <b>
+      PV no nível 1:
+     </b>
+     valor máximo do dado + modificador de CON.
+    </p>
+    <p>
+     <b>
+      Descanso longo:
+     </b>
+     recupera toda a vida e os dados gastos, sem rolar.
+    </p>
+   </div>
+   <div id="info">
+   </div>
+   <table aria-label="Dado de vida por classe" hidden="" id="tabelaDV">
+    <tbody>
+     <tr>
+      <td>
+       Bárbaro
+      </td>
+      <td>
+       d12
+      </td>
+     </tr>
+     <tr>
+      <td>
+       Bardo
+      </td>
+      <td>
+       d8
+      </td>
+     </tr>
+     <tr>
+      <td>
+       Bruxo
+      </td>
+      <td>
+       d8
+      </td>
+     </tr>
+     <tr>
+      <td>
+       Clérigo
+      </td>
+      <td>
+       d8
+      </td>
+     </tr>
+     <tr>
+      <td>
+       Druida
+      </td>
+      <td>
+       d8
+      </td>
+     </tr>
+     <tr>
+      <td>
+       Feiticeiro
+      </td>
+      <td>
+       d6
+      </td>
+     </tr>
+     <tr>
+      <td>
+       Guerreiro
+      </td>
+      <td>
+       d10
+      </td>
+     </tr>
+     <tr>
+      <td>
+       Ladino
+      </td>
+      <td>
+       d8
+      </td>
+     </tr>
+     <tr>
+      <td>
+       Mago
+      </td>
+      <td>
+       d6
+      </td>
+     </tr>
+     <tr>
+      <td>
+       Monge
+      </td>
+      <td>
+       d8
+      </td>
+     </tr>
+     <tr>
+      <td>
+       Paladino
+      </td>
+      <td>
+       d10
+      </td>
+     </tr>
+     <tr>
+      <td>
+       Patrulheiro
+      </td>
+      <td>
+       d10
+      </td>
+     </tr>
+    </tbody>
+   </table>
+  </dialog>
+  <dialog aria-label="Notas" id="obs">
+   <header class="o-topo">
+    <button aria-label="Voltar para a ficha" data-dica="Fecha as notas e volta para a ficha." id="oFechar">
+     <svg viewbox="0 0 24 24">
+      <path d="M15 5l-7 7 7 7">
+      </path>
+     </svg>
+    </button>
+    <button aria-expanded="false" aria-label="Lista de notas" data-dica="Abre a lista de notas e quadros: buscar, criar, fixar, duplicar, exportar e apagar." id="oMenu">
+     <svg viewbox="0 0 24 24">
+      <rect height="16" rx="2" width="18" x="3" y="4">
+      </rect>
+      <path d="M9 4v16">
+      </path>
+     </svg>
+    </button>
+    <input aria-label="Título da nota" autocomplete="off" id="oTitulo"/>
+    <button id="oModo">
+    </button>
+   </header>
+   <div aria-label="Comandos do texto" class="o-barra" hidden="" id="oBarra" role="toolbar">
+   </div>
+   <div aria-label="Comandos do quadro" class="o-barra" hidden="" id="qBarra" role="toolbar">
+   </div>
+   <div aria-label="Comandos do item selecionado" class="o-barra" hidden="" id="qSel" role="toolbar">
+   </div>
+   <input accept="image/*" hidden="" id="oArq" multiple="" type="file"/>
+   <div class="o-corpo">
+    <nav class="o-lado" hidden="" id="oLado">
+     <input aria-label="Buscar nas notas" autocomplete="off" id="oBusca" placeholder="Buscar nas notas" type="search"/>
+     <div id="oLista">
+     </div>
+     <button id="oNova">
+      + Nova nota
+     </button>
+     <button id="oNovoQ">
+      + Novo quadro
+     </button>
+     <button id="oFix">
+      Fixar no topo
+     </button>
+     <button id="oDup">
+      Duplicar
+     </button>
+     <button id="oExp">
+      Exportar
+     </button>
+     <button id="oApagar">
+      Apagar
+     </button>
+    </nav>
+    <textarea aria-label="Texto da nota em Markdown" hidden="" id="oEditor" placeholder="Escreva em Markdown: # Título, **negrito**, - lista"></textarea>
+    <article id="oLeitura" tabindex="0">
+    </article>
+    <div hidden="" id="oQuadro">
+     <div id="qMundo">
+      <svg aria-label="Linhas" id="qLinhas">
+      </svg>
+      <div id="qNos">
+      </div>
+     </div>
+     <div class="q-vazio" id="qVazio">
+      Quadro vazio.
+      <br/>
+      Use
+      <b>
+       + Imagem
+      </b>
+      ou
+      <b>
+       + Cartão
+      </b>
+      lá em cima.
+      <br/>
+      Segure um comando para saber o que ele faz.
+     </div>
+    </div>
+    <div class="o-folha" hidden="" id="qFolha">
+     <textarea aria-label="Texto" id="qTexto"></textarea>
+     <select aria-label="Escolher nota" id="qNota">
+     </select>
+     <div>
+      <button id="qCancela">
+       Cancelar
+      </button>
+      <button id="qOk">
+       Salvar
+      </button>
+     </div>
+    </div>
+   </div>
+   <div class="o-aviso" hidden="" id="oAviso" role="status">
+   </div>
+   <div class="o-dica" hidden="" id="oDica" role="tooltip">
+   </div>
+   <footer class="o-rodape" id="oConta">
+   </footer>
+  </dialog>
+  <dialog aria-labelledby="cTit" class="dv" id="classes">
+   <h2 id="cTit">
+    Classes
+   </h2>
+   <div class="abas">
+    <button aria-pressed="true" id="aC">
+     Classes
+    </button>
+    <button aria-pressed="false" id="aS">
+     Subclasses
+    </button>
+   </div>
+   <div id="cLista">
+   </div>
+   <button hidden="" id="cVolta">
+    ‹ Voltar
+   </button>
+   <div id="cCorpo">
+   </div>
+  </dialog>
+  <!-- A ordem abaixo é importante: os arquivos compartilham funções e dados globais. -->
+  <script src="js/script.js">
+  </script>
+  <script src="js/dados.js">
+  </script>
+  <script src="js/ficha.js">
+  </script>
+  <script src="js/notas.js">
+  </script>
+  <script src="js/informacoes.js">
+  </script>
+  <script src="js/lista.js">
+  </script>
+  <script src="js/classes.js">
+  </script>
+ </body>
+</html>
+
